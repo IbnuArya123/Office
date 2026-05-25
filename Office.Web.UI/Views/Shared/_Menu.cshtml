@@ -1,0 +1,48 @@
+﻿@* @using System.Security.Claims
+@{
+    var claims = User.Claims;
+    string username = "";
+    foreach(var claim in claims){
+        if (claim.Type == ClaimTypes.NameIdentifier){
+            username = claim.Value;
+        }
+    }
+} *@
+
+<nav>
+        <div class="company-logo">
+            <img src="~/image/logo.png" />
+            <h1>
+                <span class="bold">Office</span>
+            </h1>
+        </div>
+        <a class="menu" asp-controller="Home" asp-action="Index">
+                <i class="fas fa-th"></i>
+                <span>Home</span>
+        </a>
+        @if (User.IsInRole("Admin") || User.IsInRole("Manager")) {
+            <a class="menu" asp-controller="Employee" asp-action="Index">
+                <i class="far fa-address-card"></i>
+                <span>Employee</span>
+            </a>
+        } else {
+            <a class="menu" asp-controller="Employee" asp-action="Details">
+                <i class="far fa-address-card"></i>
+                <span>Employee</span>
+            </a>
+        }
+        <div class="sidebar-dropdown-wrapper">
+            <a class="menu" href="#">
+                <i class="far fa-file"></i>
+                <span>Task</span>
+            </a>
+            <div class="flyout-content">
+                <a asp-controller="Task" asp-action="Index">Task List</a>
+                <a asp-controller="Task" asp-action="MyTask">My Task</a>
+            </div>
+        </div>
+        <a class="menu" asp-controller="Attendance" asp-action="Index">
+            <i class="fa-solid fa-clipboard-user"></i>
+            <span>Attendance</span>
+        </a>
+</nav>

@@ -1,0 +1,71 @@
+﻿@using Office.DTO.Employee
+@model IndexEmployeeDetailDTO
+
+@{
+    ViewData["Title"] = "Employee Detail";
+}
+
+@section pageTitle {
+    <span>Employee</span>
+}
+
+<div class="profile-card">
+    <div class="profile-header">
+        <h2>@Model.EmployeeName</h2>
+        <span class="emp-badge">@Model.EmployeeID</span>
+    </div>
+    
+    <div class="profile-body">
+        <div class="info-item">
+            <span class="info-label">Join Date</span>
+            <span class="info-value">@Model.JoinDate</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Age</span>
+            <span class="info-value">@Model.Age Years Old</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Gender</span>
+            <span class="info-value">@Model.Gender</span>
+        </div>
+    </div>
+</div>
+
+@if(User.IsInRole("Admin") || User.IsInRole("Manager")) {
+    <div class="grid-container">
+        <table class="employee-data">
+            <thead>
+                <th>Task Name</th>
+                <th>Task Date</th>
+            </thead>
+            <tbody>
+                @if(Model.Tasks != null && Model.Tasks.Any()){
+                    foreach (var row in Model.Tasks) {
+                    <tr>
+                        <td>@row.TaskName</td>
+                        <td>@row.TaskDate</td>
+                    </tr>
+                    }
+                } else {
+                    <tr>
+                        <td colspan="2" style="text-align: center;">No Task Available for this Employee</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="7">
+                        <div class="pagination">
+                        <div>
+                            @* Page @ViewBag.CurrentPage of @Model.TotalPages *@
+                        @* </div>
+                            @for(int index = 1; index <= Model.TotalPages; index++){
+                                <a asp-route-roomNumber="@ViewBag.RoomNumber" asp-route-page="@index">@index</a>
+                            }
+                        </div> *@
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+}

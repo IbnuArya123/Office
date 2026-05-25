@@ -1,0 +1,99 @@
+﻿@using Office.DTO.Employee;
+@model InsertEmployeeDTO;
+
+@{
+    ViewData["Title"] = "Regist Employee";
+}
+
+@section pageTitle {
+    <span>Employee</span>
+}
+
+<form method="post" asp-action="Insert" class="upsert-form">
+    <table>
+        <tbody>
+            <tr>
+                <td>
+                    <label asp-for="FirstName"></label>
+                </td>
+                <td>
+                    <input asp-for="FirstName" />
+                    <span asp-validation-for="FirstName"></span>
+                </td>
+            </tr>
+             <tr>
+                <td>
+                    <label asp-for="MiddleName"></label>
+                </td>
+                <td>
+                    <input asp-for="MiddleName" />
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label asp-for="LastName"></label>
+                </td>
+                <td>
+                    <input asp-for="LastName" />
+                    <span asp-validation-for="LastName"></span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label asp-for="BirthDate"></label>
+                </td>
+                <td>
+                    <input type="date" asp-for="BirthDate" />
+                    <span asp-validation-for="BirthDate"></span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label asp-for="Gender"></label>
+                </td>
+                <td>
+                    <input type="radio" asp-for="Gender" value="Male"/>Male
+                    <input type="radio" asp-for="Gender" value="Female"/>Female
+                    <span asp-validation-for="Gender"></span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label asp-for="Username"></label>
+                </td>
+                <td>
+                    <input asp-for="Username" />
+                    <span asp-validation-for="Username"></span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label asp-for="Citizenship"></label>
+                </td>
+                <td>
+                    <input asp-for="Citizenship" />
+                    <span asp-validation-for="Citizenship"></span>
+                </td>
+            </tr>
+            <tr>
+                <td class="textarea-label">
+                    <label asp-for="Address"></label>
+                </td>
+                <td>
+                    <textarea asp-for="Address"></textarea>
+                    <span asp-validation-for="Address"></span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label asp-for="EmployeeLevel"></label>
+                </td>
+                <td>
+                    <select asp-for="EmployeeLevel" asp-items="@(new SelectList(Model.EmployeeLevelDropdown, "Value", "DisplayName"))"></select>
+                    <span asp-validation-for="EmployeeLevel"></span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <button type="submit" class="blue-button">Insert Employee</button>
+</form>

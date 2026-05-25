@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Office.DataAccess/Office.DataAccess.csproj" />
+  <Project Path="Office.DTO/Office.DTO.csproj" />
+  <Project Path="Office.Provider/Office.Provider.csproj" />
+  <Project Path="Office.Web.UI/Office.Web.UI.csproj" />
+</Solution>

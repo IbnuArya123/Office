@@ -1,0 +1,148 @@
+﻿@using Office.DTO.Task
+@model IndexTaskDTO
+
+@{
+    ViewData["Title"] = "Task List";
+}
+
+@section pageTitle {
+    <span>Task</span>
+}
+
+<div class="grid-container">
+    @if (User.IsInRole("Manager")) {
+        <a href="javascript:;" class="blue-button create-button">Assign New Task</a>
+    }
+    <table class="employee-data">
+        <thead>
+            <th>Action</th>
+            <th>Task Name</th>
+            <th>Task Date</th>
+        </thead>
+        <tbody>
+            @foreach(var row in Model.Table){
+                <tr>
+                    <td>
+                        <a class="blue-button detail-button" asp-route-taskId="@row.TaskId" asp-action="Detail">Detail</a>
+                    </td>
+                    <td>@row.TaskName</td>
+                    <td>@row.TaskDate</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="7">
+                    <div class="pagination">
+                    <div>
+                        Page @ViewBag.CurrentPage of @Model.TotalPages
+                    </div>
+                        @for(int index = 1; index <= Model.TotalPages; index++){
+                            <a asp-route-page="@index">@index</a>
+                        }
+                    </div>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+@section indexScript{
+    <script>
+        (function(){
+            createInsertListener();
+            saveListener();
+            closePopupListener();
+            getEmployeeDropdown();
+        }());
+
+        //Function Dialog
+        function emptyInsertForm() {
+            $(".insert-popup .taskName").val("");
+            $(".insert-popup .taskDate").val("");
+            $(".insert-popup .employee-dropdown").val("");
+            $(".insert-popup [data-for]").text("");
+        }
+
+        function collectInputForm(){
+            let dto = {
+                TaskName: $(".insert-popup .taskName").val(),
+                TaskDate: $(".insert-popup .taskDate").val(),
+                TaskReciever: $(".insert-popup .employee-dropdown").val()
+            }
+            return dto;
+        }
+
+        function writeValidationMessage({validations}){
+            $(".insert-popup [data-for]").text("");
+            for(let validation of validations){
+                $(`.insert-popup [data-for=${validation.propertyName}]`).text(validation.errorMessage);
+            }
+        }
+
+        function closeDialog(){
+            emptyInsertForm();
+            $(".modal-layer").removeAttr("style", "display:flex");
+            $(".popup-dialog").removeAttr("style", "display:block");
+        }
+
+        //Function Listener
+        function getEmployeeDropdown(){
+            let endpoint = "/Task/GetStaffDropdown";
+            $.ajax({
+                url: endpoint,
+                method: "GET",
+                success: function(response){
+                    $(".employee-dropdown").html(`<option value="">- Choose Employee -</option>`);
+                    for(let data of response.data){
+                        $(".employee-dropdown").append($(`<option>`,{
+                            value: data.value,
+                            text: data.displayName
+                        }))
+                    }
+                }
+            });
+        }
+
+        function createInsertListener(){
+            $(".create-button").click(function(event){
+                $(".modal-layer").attr("style", "display:flex");
+                $(".insert-popup").attr("style", "display:block");
+            });
+        }
+
+        function closePopupListener(){
+            $(".fa-window-close").click(function(event){
+                closeDialog();
+            })
+        }
+
+        function saveListener(){
+            $(".insert-popup .save-button").click(function(event){
+                let dto = collectInputForm();
+                let endpoint = "/Task/Insert";
+                $.ajax({
+                    url: endpoint,
+                    method: "POST",
+                    data: JSON.stringify(dto),
+                    contentType: "application/json",
+                    success: function(response){
+                        if(!response.isException && !response.isValidation){
+                            location.reload()
+                            closeDialog();
+                        } else if (!response.isException && response.isValidation){
+                            writeValidationMessage();
+                        }
+                    }
+                })
+            });
+        }
+
+    </script>
+}
+
+@section popUpDialog {
+    <div class="modal-layer">
+        <partial name="_Insert" />
+    </div>
+}

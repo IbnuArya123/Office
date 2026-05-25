@@ -1,0 +1,151 @@
+﻿@using System.Security.Claims
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/normalize.css" />
+    <link rel="stylesheet" href="~/css/font-awesome.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <script src="~/js/jquery-3.6.0.js"></script>
+</head>
+<body class="main-body">
+    @{
+        string fullName = User.FindFirst(ClaimTypes.Name)?.Value ?? "Guest";
+    }
+    <partial name="_Menu" />
+    <header>
+        <div class="bread-crumbs">
+            @RenderSection("pageTitle", required: false)
+        </div>
+
+        <div class="user-wrapper">
+            <div class="user">
+                <span class="full-name">@fullName</span>
+                <a href="javascript:;" class="change-password-link">
+                    <i class="fas fa-key"></i> Change Password
+                </a>
+            </div>
+            <div class="sign-out">
+                <a asp-controller="Account" asp-action="Logout" title="Sign Out">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+    <main>
+        <div class="modal-layer password-layer">
+            <div class="popup-dialog change-password-popup">
+                <header>
+                    <h1>Change Password</h1>
+                    <a href="javascript:;" class="close-button">
+                        <i class="fas fa-window-close"></i>
+                    </a>
+                </header>
+                <table>
+                    <tbody>
+                        <tr>
+                            <td>Old Password*: </td>
+                            <td>
+                                <input type="password" class="old-password"/>
+                                <div class="validation-message" data-for="OldPassword"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>New Password*: </td>
+                            <td>
+                                <input type="password" class="new-password"/>
+                                <div class="validation-message" data-for="NewPassword"></div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>New Password Confirmation*: </td>
+                            <td>
+                                <input type="password" class="new-password-confirm"/>
+                                <div class="validation-message" data-for="NewPasswordConfirmation"></div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="blue-button change-button" type="button">Change New Password</button>
+            </div>
+        </div>
+            @RenderBody()
+    </main>
+    @RenderSection("popUpDialog", required: false)
+    @RenderSection("indexScript", required: false)
+</body>
+<script>
+    (function(){
+        changePasswordButtonListener();
+        saveButtonListener();
+        closePopupButtonListener();
+    }())
+
+    //Function Modal
+    function emptyForm(){
+        $(".change-password-popup input").val("");
+        $(".change-password-popup [data-for]").text("");
+    }
+
+    function collectInputForm(){
+        let dto = {
+            username: $(".user-wrapper .full-name").text().trim(),
+            oldPassword: $(".old-password").val(),
+            newPassword: $(".new-password").val(),
+            newPasswordConfirmation: $(".new-password-confirm").val()
+        }
+        return dto;
+    }
+
+    function closeDialog(){
+        $(".password-layer").removeAttr("style");
+        $(".change-password-popup").removeAttr("style");
+        emptyForm();
+    }
+
+    function writeValidationMessage({validations}){
+        $(".change-password-popup [data-for]").text("");
+        for(let validation of validations){
+            $(`.change-password-popup [data-for=${validation.propertyName}]`).text(validation.errorMessage);
+        }
+    }
+
+    //Function Listener
+    function changePasswordButtonListener(){
+        $(".change-password-link").click(function(event){
+            $(".password-layer").attr("style", "display:flex");
+            $(".change-password-popup").attr("style", "display:block");
+        });
+    }
+
+    function closePopupButtonListener(){
+        $(".close-button").click(function(event){
+            closeDialog();
+        });
+    }
+
+    function saveButtonListener(){
+        $(".change-password-popup .change-button").click(function(event){
+            let endpoint = "/Account/ChangePassword";
+            let dto = collectInputForm();
+            $.ajax({
+                url: endpoint,
+                method: "POST",
+                data: JSON.stringify(dto),
+                contentType: "application/json",
+                success: function(response){
+                    if(!response.isException && !response.isValidation){
+                        closeDialog();
+                    } else if (!response.isException && response.isValidation){
+                        writeValidationMessage(response);
+                    }
+                }
+            })
+        });
+    }
+
+</script>
+</html>

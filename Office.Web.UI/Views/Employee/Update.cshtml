@@ -1,0 +1,44 @@
+﻿@using Office.DTO.Employee
+@model UpdateEmployeeDTO
+
+@{
+    ViewData["Title"] = "Update Employee";
+}
+
+@section pageTitle {
+    <span>Employee</span>
+}
+
+<form class="upsert-form" asp-action="Update" method="post">
+    <input type="hidden" asp-for="EmployeeID" />
+
+    <table>
+        <tbody>
+            <tr>
+                <td><label>Full Name</label></td>
+                <td>
+                    <input type="text" asp-for="FullName" readonly />
+                </td>
+            </tr>
+            <tr>
+                <td><label>Employee Level</label></td>
+                <td>
+                    <select asp-for="EmployeeLevel" asp-items="@(new SelectList(Model.EmployeeLevelDropdown, "Value", "DisplayName"))"></select>
+                </td>
+            </tr>
+            <tr>
+                <td class="textarea-label"><label>Address</label></td>
+                <td>
+                    <textarea asp-for="Address" placeholder="Enter complete address..."></textarea>
+                </td>
+            </tr>
+            <tr>
+                <td></td>
+                <td>
+                    <button type="submit" class="blue-button">Save Changes</button>
+                    <a asp-action="Index" class="red-button" style="margin-left: 10px;">Cancel</a>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</form>

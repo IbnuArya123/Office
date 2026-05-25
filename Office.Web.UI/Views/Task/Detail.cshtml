@@ -1,0 +1,32 @@
+﻿@using Office.DTO.Task;
+@model TaskDetailDTO;
+
+@{
+    ViewData["Title"] = "Task Detail";
+}
+
+@section pageTitle {
+    <span>Task</span>
+}
+
+<div class="task-card">
+    <div class="task-header">
+        <h2>@Model.TaskName</h2>
+        <span class="task-badge">ID: @Model.TaskID</span>
+    </div>
+    
+    <div class="task-body">
+        <div class="info-item">
+            <span class="info-label">Due Date</span>
+            <span class="info-value"><i class="far fa-calendar-alt"></i> @Model.TaskDate</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Assigned By (Giver)</span>
+            <span class="info-value"><i class="fas fa-user-shield"></i> @Model.TaskGiver</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">Assigned To (Receiver)</span>
+            <span class="info-value"><i class="fas fa-user"></i> @Model.TaskReciever</span>
+        </div>
+    </div>
+</div>

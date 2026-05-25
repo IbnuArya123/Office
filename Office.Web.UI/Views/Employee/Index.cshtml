@@ -1,0 +1,77 @@
+﻿@using Office.DTO.Employee;
+@model IndexEmployeeDTO;
+
+@{
+    ViewData["Title"] = "Employee Index";
+}
+
+@section pageTitle {
+    <span>Employee</span>
+}
+
+<div class="grid-container">
+
+    <a asp-action="Insert" class="blue-button create-button">Add New Employee</a>
+
+    <table class="employee-data">
+        <thead>
+            <th>Action</th>
+            <th>Employee Fullname</th>
+            <th>Join Date</th>
+            <th>Status</th>
+        </thead>
+        <tbody>
+            @foreach(var row in Model.Table){
+                <tr>
+                    <td>
+                        <a class="blue-button detail-button" asp-route-employeeId="@row.EmployeeId" asp-action="Details">Detail</a>
+                        <a class="yellow-button detail-button" asp-route-employeeId="@row.EmployeeId" asp-action="Update">Update</a>
+                        <a href="javascript:;" class="red-button resign-btn" data-id="@row.EmployeeId">Resign</a>
+                    </td>
+                    <td>@row.FullName</td>
+                    <td>@row.JoinDate</td>
+                    <td>@row.Status</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="7">
+                    <div class="pagination">
+                    <div>
+                        Page @ViewBag.CurrentPage of @Model.TotalPages
+                    </div>
+                        @for(int index = 1; index <= Model.TotalPages; index++){
+                            <a asp-route-page="@index">@index</a>
+                        }
+                    </div>
+                </td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+@section indexScript {
+    <script>
+        (function(){
+            createResignListener();
+        }());
+
+        //Function Listener
+        function createResignListener(){
+            $(".resign-btn").click(function(event){
+                let employeeId = $(this).attr("data-id");
+                let endpoint = `/Employee/Resign?employeeId=${employeeId}`;
+                $.ajax({
+                    url: endpoint,
+                    method: "POST",
+                    success: function(response){
+                        if(!response.isException){
+                            location.reload();
+                        }
+                    }
+                });
+            });
+        }
+    </script>
+}

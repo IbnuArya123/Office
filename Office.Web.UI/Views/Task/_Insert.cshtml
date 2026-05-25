@@ -1,0 +1,36 @@
+﻿<div class="popup-dialog insert-popup">
+    <header>
+        <h1>Task Form</h1>
+        <a href="javascript:;" class="close-button">
+            <i class="fas fa-window-close"></i>
+        </a>
+    </header>
+    <table>
+        <tbody>
+            <tr>
+                <td>Task Name: </td>
+                <td>
+                    <input type="text" class="taskName" />
+                    <div class="validation-message" data-for="TaskName"></div>
+                </td>
+            </tr>
+            <tr>
+                <td>Task Date: </td>
+                <td>
+                    <input type="date" class="taskDate" />
+                    <div class="validation-message" data-for="TaskDate"></div>
+                </td>
+            </tr>
+            <tr>
+                <td>Task Reciever: </td>
+                <td>
+                    <select class="employee-dropdown">
+                        <option value="">Choose Employee</option>
+                    </select>
+                    <div class="validation-message" data-for="TaskReciever"></div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    <button class="blue-button save-button" type="submit" data-action="Insert">Create Task</button>
+</div>

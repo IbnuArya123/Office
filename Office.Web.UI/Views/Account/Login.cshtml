@@ -1,0 +1,18 @@
+﻿@using Office.DTO.Account;
+@model LoginDTO;
+
+@{
+    Layout = "_AuthLayout";
+}
+
+@{
+    ViewData["Title"] = "Login Form";
+}
+
+<h1>Sign In</h1>
+<form method="post" asp-action="Login">
+    <div asp-validation-summary="All"></div>
+    <input type="text" asp-for="Username" placeholder="Username..." autocomplete="off" />
+    <input type="password" asp-for="Password" placeholder="Password..." autocomplete="off" />
+    <button type="submit">Sign In</button>
+</form>

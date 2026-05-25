@@ -1,0 +1,171 @@
+﻿@{
+    ViewData["Title"] = "Attendance";
+}
+
+@section pageTitle {
+    <span>Attendance</span>
+}
+
+<div class="grid-container">
+    <div class="attendance-filter-wrapper">
+        <select class="month-dropdown"><option value="">- Pilih Bulan -</option></select>
+        <select class="year-dropdown"><option value="">- Pilih Tahun -</option></select>
+        <button class="blue-button attendance-button" type="button">CHECK ATTENDANCE</button>    
+    </div>
+</div>
+
+<div class="profile-card">
+    <div class="profile-header">
+        <h2 class="employee">Alexander Ferrari</h2>
+        <span class="emp-badge emp-badge-status">Admin</span>
+    </div>
+    
+    <div class="profile-body">
+        <table class="attendance-data">
+            <thead>
+                <tr>
+                    <th>Work Date</th>
+                    <th>Sign In</th>
+                    <th>Sign Off</th>
+                    <th>Work Duration</th>
+                </tr>
+            </thead>
+            <tbody>
+                </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4">
+                        <div class="pagination">
+                            <div class="page-info">
+                                Page <span class="current-page">1</span> of <span class="total-page">1</span>
+                            </div>
+                            <div class="page-numbers"></div>
+                        </div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+
+@section indexScript {
+    <script>
+        (function(){
+            getMonthDropdown();
+            getYearDropdown();
+            showAttendanceButtonListener();
+            pageNumberListener();
+        }());
+
+        function getMonthDropdown() {
+            $.ajax({
+                url: "/Attendance/GetMonthDropdown",
+                method: "GET",
+                success: function(response) {
+                    if(!response.isException) {
+                        let options = '<option value="">- Pilih Bulan -</option>';
+                        response.data.forEach(item => {
+                            options += `<option value="${item.value}">${item.displayName}</option>`;
+                        });
+                        $(".month-dropdown").html(options);
+                    }
+                }
+            });
+        }
+
+        function getYearDropdown() {
+            $.ajax({
+                url: "/Attendance/GetYearDropdown",
+                method: "GET",
+                success: function(response) {
+                    if(!response.isException) {
+                        let options = '<option value="">- Pilih Tahun -</option>';
+                        response.data.forEach(item => {
+                            options += `<option value="${item.value}">${item.displayName}</option>`;
+                        });
+                        $(".year-dropdown").html(options);
+                    }
+                }
+            });
+        }
+                
+        function getAttendanceIndex(page = 1){
+            let endpoint = `/Attendance/GetAttendance?page=${page}`;
+            let dto = {
+                month: parseInt($(".month-dropdown").val()),
+                year: parseInt($(".year-dropdown").val())
+            };
+
+            $.ajax({
+                url: endpoint,
+                method: "POST",
+                data: JSON.stringify(dto),
+                contentType: "application/json",
+                success: function(response){
+                    if(response && !response.isException) {
+                        populateTabel(response.data, page);
+                    } else {
+                        $(".attendance-data tbody").html('<tr><td colspan="4" style="text-align:center; color:#ff4b2b; padding: 20px;">Data gagal dimuat atau kosong.</td></tr>');
+                    }
+                },
+                error: function(err) {
+                    console.error("Error fetching attendance:", err);
+                }
+            });
+        }
+
+        function populateTabel(data, currentPage){
+            let rows = "";
+            if (!data.tables || data.tables.length === 0) {
+                rows = '<tr><td colspan="4" style="text-align:center;">Tidak ada data absensi pada bulan ini.</td></tr>';
+            } else {
+                for (let tableRow of data.tables){
+                    rows += `
+                        <tr>
+                            <td>${tableRow.date || "-"}</td>
+                            <td>${tableRow.signIn || "-"}</td>
+                            <td>${tableRow.signOff || "-"}</td>
+                            <td>${tableRow.workDuration}</td> 
+                        </tr>
+                    `;
+                }
+            }
+    
+            $(".attendance-data tbody").html(rows);
+            $(".current-page").text(currentPage);
+            $(".total-page").text(data.totalPages === 0 ? 1 : data.totalPages);
+            $(".employee").text(data.fullName || "Unknown");
+            $(".emp-badge.emp-badge-status").text(data.employeeLevel || "-");
+
+            let pageButtons = "";
+            for(let i = 1; i <= data.totalPages; i++) {
+                let activeClass = i === currentPage ? "class='active-page'" : "";
+                pageButtons += `<a href="#" data-page="${i}" ${activeClass}>${i}</a>`;
+            }
+            $(".page-numbers").html(pageButtons);
+        }
+
+        //Function Listener
+        function pageNumbersListener() {
+            $(".page-numbers").on("click", "a", function(event) {
+                event.preventDefault();
+        
+                let targetPage = $(this).data("page");
+                getAttendanceIndex(targetPage);
+            });
+        }
+
+        function showAttendanceButtonListener() {
+            $(".attendance-button").click(function() {
+                let m = $(".month-dropdown").val();
+                let y = $(".year-dropdown").val();
+                
+                if(!m || !y) {
+                    alert("Mohon pilih Bulan dan Tahun terlebih dahulu!");
+                    return;
+                }
+                getAttendanceIndex(1);
+            });
+        }
+    </script>
+}

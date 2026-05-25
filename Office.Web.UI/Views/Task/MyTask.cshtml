@@ -1,0 +1,46 @@
+﻿@using Office.DTO.Task
+@model IndexTaskDTO
+
+@{
+    ViewData["Title"] = "My Task";
+}
+
+@section pageTitle {
+    <span>My Task List</span>
+}
+
+<div class="grid-container">
+    <table class="employee-data">
+        <thead>
+            <tr>
+                <th>Action</th>
+                <th>Task Name</th>
+                <th>Task Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Table != null && Model.Table.Any())
+            {
+                foreach(var row in Model.Table){
+                    <tr>
+                        <td>
+                            <a class="blue-button detail-button" asp-action="Detail" asp-route-taskId="@row.TaskId">Detail</a>
+                        </td>
+                        <td>@row.TaskName</td>
+                        <td>@row.TaskDate</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3">
+                        No tasks assigned to you yet.
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+        </tfoot>
+    </table>
+</div>

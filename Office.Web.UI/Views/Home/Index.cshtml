@@ -1,0 +1,144 @@
+﻿@{
+    ViewData["Title"] = "Home Page";
+}
+
+@section pageTitle {
+    <span>Landing Page</span>
+}
+
+<div class="grid-container dashboard-patch">
+    <div class="welcome-banner">
+        <h1 class="display-4">Welcome</h1>
+        <p>Welcome To Office Website.</p>
+    </div>
+
+    <div class="attendance-container">        
+        <div class="attendance-left">
+            <div class="image-wrapper">
+                <img class="home-image" src="~/image/checkin.jpg" alt="Status Attendance" />
+            </div>
+            <button class="blue-button attendance-button" data-status="in">SIGN-IN</button>
+        </div>
+
+        <div class="attendance-right">
+            <div class="clock-card">
+                <div class="date-text live-date">Loading Date...</div>
+                <div class="time-text live-time">00:00:00</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section indexScript {
+    <script>
+        (function(){            
+            updateClock();
+            setInterval(updateClock, 1000);
+            checkCurrentAttendanceStatus();
+            attendanceButtonListener();
+        }());
+
+        function updateClock() {
+            const now = new Date();
+                
+            const optionsDate = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = now.toLocaleDateString('id-ID', optionsDate);
+                
+            const timeString = now.toLocaleTimeString('en-GB', { hour12: false });
+
+            $(".live-date").text(dateString);
+            $(".live-time").text(timeString);
+        }
+
+        function checkCurrentAttendanceStatus(){
+            let endpoint = "/Attendance/isSignedIn";
+            $.ajax({
+                url: endpoint,
+                method: "GET",
+                success: function(response){
+                    const imgElement = $(".home-image");
+
+                    if(response.isException === false && response.data === "Sudah-Sign-In"){
+                        $(".attendance-button").text("SIGN-OUT");
+                        $(".attendance-button").addClass("btn-checkout");
+                        $(".attendance-button").attr("data-status", "Sudah-Sign-In");
+                    } else if (response.data === "Sudah-Absen"){
+                        $(".attendance-button").text("ATTENDANCE DONE");
+                        $(".attendance-button").attr("data-status", "Sudah-Absen");
+                        $(".attendance-button").attr("disabled", true);
+                        imgElement.attr("src", "/image/checkOut.jpg");
+                    } else {
+                        $(".attendance-button").text("SIGN-IN");
+                        $(".attendance-button").attr("data-status", "Belum-Absen");
+                        $(".attendance-button").attr("disabled", false);
+                        imgElement.attr("src", "/image/checkin.jpg");
+                    }
+                },
+                error: function(response){
+                    console.error("Gagal mengambil status:", response);
+                }
+            });
+        }
+
+        function attendanceButtonListener(){
+            $(".attendance-button").click(function(event){
+                const currentStatus = $(".attendance-button").attr("data-status");
+                const imgElement = $(".home-image");
+
+                if (currentStatus === "Sudah-Sign-In") {
+                    let dto = {
+                        workDate: new Date().toLocaleDateString('en-CA'),
+                        signOff: $(".live-time").text() 
+                    };
+                    let endpoint = "/Attendance/SignOut";                    
+                    $.ajax({
+                        url: endpoint,
+                        method: "POST",
+                        data: JSON.stringify(dto),
+                        contentType: "application/json",
+                        success: function(response){
+                            if (!response.isException && !response.isValidation) {
+                                // Jika sukses murni
+                                $(".attendance-button").text("ATTENDANCE DONE");
+                                $(".attendance-button").removeClass("btn-checkout");
+                                $(".attendance-button").attr("data-status", "Sudah-Absen");
+                                $(".attendance-button").attr("disabled", true);
+                                imgElement.attr("src", "/image/checkOut.jpg");
+                            } 
+                            else if (!response.isException && response.isValidation) {
+                                // Tampilkan pesan error validasi C# (Misal: "Minimal waktu kerja adalah 2 jam...")
+                                alert(response.validations[0].errorMessage);
+                            }
+                        },
+                        error: function(err) {
+                            console.error("Gagal melakukan SignOut:", err);
+                        }
+                    });                    
+                } else if (currentStatus === "Belum-Absen" || currentStatus === "in") { 
+                    let dto = {
+                        workDate: new Date().toLocaleDateString('en-CA'),
+                        signIn: $(".live-time").text()
+                    };
+                    let endpoint = "/Attendance/SignIn";                    
+                    $.ajax({
+                        url: endpoint,
+                        method: "POST",
+                        data: JSON.stringify(dto),
+                        contentType: "application/json",
+                        success: function(response){
+                            if(!response.isException){
+                                $(".attendance-button").text("SIGN-OUT");
+                                $(".attendance-button").addClass("btn-checkout");
+                                $(".attendance-button").attr("data-status", "Sudah-Sign-In");
+                                $(".attendance-button").attr("disabled", false);
+                            }
+                        },
+                        error: function(err) {
+                            console.error("Gagal melakukan SignIn:", err);
+                        }
+                    });                    
+                }
+            });
+        }
+    </script>
+}
